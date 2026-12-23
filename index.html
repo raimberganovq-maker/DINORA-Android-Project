@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263b58">
+<title>DINORA — Shaxsiy AI yordamchi</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#66758c;--accent:#345b86;--soft:#e9f0f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#20344f,#466b91);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:25px;font-weight:750;letter-spacing:1px}.tag{font-size:13px;opacity:.85}
+button,input,select{font:inherit}button{border:0;border-radius:13px;padding:12px 15px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--ink)}button:disabled{opacity:.5}
+main{max-width:680px;margin:18px auto;padding:0 14px}.panel{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 5px 20px #1a355012}
+.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.row input{flex:1}
+input,select{width:100%;padding:12px;border:1px solid #d6deea;border-radius:12px;background:white;color:var(--ink)}
+#chat{height:42vh;min-height:250px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:#f8fafd;border-radius:14px}
+.msg{max-width:88%;padding:11px 13px;border-radius:15px;line-height:1.4;white-space:pre-wrap}.bot{align-self:flex-start;background:#e8eff7}.user{align-self:flex-end;background:#345b86;color:white}
+.small{font-size:13px;color:var(--muted);line-height:1.45}.controls{display:flex;gap:8px;margin-top:10px}.controls input{flex:1}.controls button{white-space:nowrap}
+h3{margin:0 0 10px;font-size:17px}.status{font-size:12px;color:#dce8f4;margin-top:6px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:420px){.controls{flex-wrap:wrap}.controls input{flex-basis:100%}.controls button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand" id="brand">DINORA</div><div class="tag">Shaxsiy AI yordamchi • sinov versiyasi</div></div><button class="secondary" id="settingsBtn">Sozlamalar</button></div><div class="status" id="status">Tayyor. Mikrofon uchun ruxsat kerak bo‘lishi mumkin.</div></header>
+<main>
+<section class="panel"><h3>Suhbat</h3><div id="chat" aria-live="polite"><div class="msg bot">Assalomu alaykum! Men DINORA'ning dastlabki sinov ko‘rinishiman. Hozircha ovozli kiritish va ovoz chiqarib o‘qish ishlaydi. Aqlli AI javoblari keyingi bosqichda ulanadi.</div></div>
+<div class="controls"><input id="message" placeholder="Xabaringizni yozing..." autocomplete="off"><button id="send">Yuborish</button><button id="mic" class="secondary" title="Ovoz bilan yozish">🎙️</button></div>
+<p class="small">Eslatma: bu prototip hali internetdagi AI xizmatiga ulanmagan. Shaxsiy API kalitingizni bu sahifaga yozmang.</p></section>
+<section class="panel" id="settings" hidden><h3>Sozlamalar</h3><label class="small">Yordamchi ismi</label><div class="row"><input id="nameInput" value="DINORA"><button id="saveName">Saqlash</button></div><br><label class="small">Ovoz tili</label><select id="lang"><option value="uz-UZ">O‘zbekcha</option><option value="ru-RU">Русский</option><option value="en-US">English</option><option value="de-DE">Deutsch</option><option value="tr-TR">Türkçe</option></select><p class="small">Ovoz turi telefon/brauzerda mavjud ovozlarga bog‘liq. Juniper nomli ovoz bu prototipda kafolatlanmaydi.</p></section>
+<section class="panel"><h3>Eslatma qo‘shish</h3><input id="reminderText" placeholder="Masalan: kitob o‘qish"><br><br><div class="row"><input id="reminderTime" type="datetime-local"><button id="addReminder">Saqlash</button></div><div id="reminders" class="small" style="margin-top:10px">Hozircha eslatma yo‘q.</div></section>
+</main><footer>DINORA 0.1 • Sinov prototipi. Mikrofon va bildirishnomalar brauzer ruxsatiga bog‘liq.</footer>
+<script>
+const $=id=>document.getElementById(id);let assistantName=localStorage.getItem('dinoraName')||'DINORA';let reminders=JSON.parse(localStorage.getItem('dinoraReminders')||'[]');
+function setName(){ $('brand').textContent=assistantName; $('nameInput').value=assistantName; }
+function addMsg(text,who='bot'){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;}
+function reply(text){const lang=$('lang').value;const canned=lang==='ru-RU'?'Я пока работаю в демонстрационном режиме. Подключение ИИ добавим следующим этапом.':lang==='en-US'?'I am in demo mode for now. We can connect an AI service in the next step.':lang==='de-DE'?'Ich bin vorerst im Demo-Modus. Im nächsten Schritt können wir einen KI-Dienst verbinden.':'Hozircha men sinov rejimidaman. Keyingi bosqichda haqiqiy AI xizmatini ulaymiz.';addMsg(canned);speak(canned);}
+function speak(t){if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(t);u.lang=$('lang').value;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}
+$('send').onclick=()=>{const t=$('message').value.trim();if(!t)return;addMsg(t,'user');$('message').value='';reply(t);};
+$('message').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('status').textContent='Bu brauzer ovozli tanishni qo‘llamasligi mumkin. Chrome’da sinab ko‘ring.';return;}const r=new SR();r.lang=$('lang').value;r.interimResults=false;r.onstart=()=>$('status').textContent='Eshityapman…';r.onerror=e=>$('status').textContent='Mikrofon xatosi: '+e.error;r.onend=()=>$('status').textContent='Tayyor.';r.onresult=e=>{$('message').value=e.results[0][0].transcript;$('send').click();};r.start();};
+$('settingsBtn').onclick=()=>{$('settings').hidden=!$('settings').hidden;};
+$('saveName').onclick=()=>{assistantName=$('nameInput').value.trim()||'DINORA';localStorage.setItem('dinoraName',assistantName);setName();$('settings').hidden=true;};
+function renderReminders(){$('reminders').innerHTML='';if(!reminders.length){$('reminders').textContent='Hozircha eslatma yo‘q.';return;}reminders.forEach((r,i)=>{const p=document.createElement('p');p.textContent=new Date(r.time).toLocaleString()+' — '+r.text;const b=document.createElement('button');b.textContent='O‘chirish';b.className='secondary';b.style.marginLeft='8px';b.onclick=()=>{reminders.splice(i,1);localStorage.setItem('dinoraReminders',JSON.stringify(reminders));renderReminders();};p.appendChild(b);$('reminders').appendChild(p);});}
+$('addReminder').onclick=()=>{const text=$('reminderText').value.trim(),time=$('reminderTime').value;if(!text||!time){alert('Eslatma matni va vaqtini kiriting.');return;}reminders.push({text,time});localStorage.setItem('dinoraReminders',JSON.stringify(reminders));$('reminderText').value='';renderReminders();if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();alert('Eslatma saqlandi. Sahifa ochiq turganda tekshiriladi.');};
+setInterval(()=>{const now=Date.now();reminders=reminders.filter(r=>{if(new Date(r.time).getTime()<=now){if('Notification'in window&&Notification.permission==='granted')new Notification(assistantName,{body:r.text});else alert(assistantName+': '+r.text);return false;}return true;});localStorage.setItem('dinoraReminders',JSON.stringify(reminders));renderReminders();},15000);
+setName();renderReminders();
+</script></body></html>
