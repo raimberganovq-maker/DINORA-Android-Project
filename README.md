@@ -1,1 +1,2 @@
 indeks.html
+README.UZ
