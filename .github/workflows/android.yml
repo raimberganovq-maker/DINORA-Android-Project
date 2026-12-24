@@ -1,6 +1,0 @@
-
-name: Build DINORA APK
-
-on:
-  push:
-  workflow_dispatch:
